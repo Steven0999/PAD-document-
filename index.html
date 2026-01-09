@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECAmb AAP Clinical Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Roboto+Slab:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            color: #1e293b;
+        }
+        .clinical-text {
+            font-family: 'Roboto Slab', serif;
+            line-height: 1.7;
+            color: #334155;
+        }
+        .clinical-text h3 {
+            font-family: 'Inter', sans-serif;
+            color: #0f766e; /* Teal 700 */
+            font-weight: 700;
+            margin-top: 2rem;
+            margin-bottom: 0.75rem;
+            font-size: 1.25rem;
+            border-bottom: 2px solid #ccfbf1;
+            padding-bottom: 0.5rem;
+        }
+        .clinical-text ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .clinical-text li {
+            margin-bottom: 0.5rem;
+        }
+        .clinical-text strong {
+            color: #0f172a;
+            font-weight: 700;
+        }
+        .alert-box {
+            background-color: #fef2f2;
+            border-left: 4px solid #ef4444;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .drug-box {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0.5rem;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden { display: none; }
+        .cursor-pointer { cursor: pointer; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white p-4 shadow-md sticky top-0 z-50 border-b-4 border-teal-500">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="goHome()">
+                <div class="bg-teal-500 p-1.5 rounded text-white font-bold text-xl">
+                   AAP
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg md:text-xl leading-tight">Clinical Portfolio</h1>
+                    <p class="text-xs text-slate-400">SECAmb / JRCALC Reference</p>
+                </div>
+            </div>
+            <button id="home-btn" onclick="goHome()" class="hidden text-sm bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded transition flex items-center border border-slate-700">
+                <i data-lucide="home" class="mr-1 w-4 h-4"></i> Dashboard
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto p-4">
+        
+        <!-- View: Home (Dashboard) -->
+        <div id="view-home" class="fade-in">
+            <div class="mb-10 mt-6 text-center">
+                <h2 class="text-3xl font-bold text-slate-800 mb-3 tracking-tight">Portfolio Tracker</h2>
+                <p class="text-slate-500 max-w-2xl mx-auto">Select a clinical component below to access specific criteria, pathophysiology, and management algorithms.</p>
+            </div>
+            <div id="components-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto pb-10">
+                <!-- Components injected here by JS -->
+            </div>
+        </div>
+
+        <!-- View: List (Criteria) -->
+        <div id="view-list" class="hidden fade-in">
+            <button onclick="goHome()" class="mb-6 flex items-center text-slate-600 hover:text-teal-700 transition font-medium">
+                <i data-lucide="arrow-left" class="mr-2 w-5 h-5"></i> Back to Dashboard
+            </button>
+
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden mb-8">
+                <div class="bg-slate-800 p-8 text-white relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-4 -mr-4 opacity-10">
+                        <i id="list-header-icon" data-lucide="activity" width="150" height="150"></i>
+                    </div>
+                    <span id="list-subtitle" class="uppercase tracking-widest text-xs font-bold text-teal-400 mb-2 block">Component ID</span>
+                    <h2 id="list-title" class="text-3xl font-bold">Component Title</h2>
+                    <p class="mt-2 text-slate-300">Select a topic to view detailed clinical study notes.</p>
+                </div>
+                
+                <div id="criteria-container" class="divide-y divide-gray-100">
+                    <!-- Criteria Items injected here by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Monograph (Detail) -->
+        <div id="view-monograph" class="hidden fade-in pb-20 max-w-4xl mx-auto">
+            <button onclick="goBackToList()" class="mb-6 flex items-center text-slate-600 hover:text-teal-700 transition font-medium">
+                <i data-lucide="arrow-left" class="mr-2 w-5 h-5"></i> Back to Component
+            </button>
+
+            <article class="bg-white rounded-lg shadow-xl overflow-hidden border border-slate-200">
+                <div class="bg-white border-b border-slate-100 p-8 md:p-12">
+                    <div class="flex items-center space-x-2 text-teal-600 mb-4 text-xs font-bold uppercase tracking-widest">
+                        <span>Clinical Portfolio</span>
+                        <span>/</span>
+                        <span id="mono-component-title">Component</span>
+                    </div>
+                    <h1 id="mono-title" class="text-2xl md:text-4xl font-serif font-bold leading-tight mb-2 text-slate-900">
+                        Criterion Title
+                    </h1>
+                    <div class="flex items-center text-slate-400 text-sm font-mono mt-4">
+                        <span id="mono-ref" class="bg-slate-100 px-2 py-1 rounded text-slate-600 border border-slate-200">Ref: 0.0</span>
+                    </div>
+                </div>
+
+                <div id="mono-content" class="p-8 md:p-12 clinical-text text-lg">
+                    <!-- Dynamic Content injected here -->
+                </div>
+                
+                <div class="bg-slate-50 p-8 border-t border-slate-200">
+                    <h4 class="font-bold text-slate-900 mb-4">References & Bibliography</h4>
+                    <ul class="text-sm text-slate-600 space-y-2 font-light">
+                        <li>Association of Ambulance Chief Executives (AACE) (2022). <em>JRCALC Clinical Guidelines</em>. Bridgwater: Class Professional Publishing.</li>
+                        <li>National Institute for Health and Care Excellence (NICE) (2023). <em>Clinical Knowledge Summaries</em>. [Online].</li>
+                        <li>South East Coast Ambulance Service NHS Foundation Trust (2023). <em>Clinical Operating Procedures</em>.</li>
+                        <li>Resuscitation Council UK (2021). <em>Resuscitation Guidelines</em>. London: RCUK.</li>
+                        <li>Health and Safety Executive (HSE) (1974). <em>Health and Safety at Work etc. Act 1974</em>. London: HMSO.</li>
+                    </ul>
+                </div>
+            </article>
+        </div>
+
+    </main>
+
+    <script>
+        // --- MASTER DATA: All Components and Criteria ---
+        const componentsData = [
+            {
+                id: 13,
+                title: "Management of Major Incidents",
+                icon: "siren",
+                criteria: [
+                    { 
+                        id: "6.1", 
+                        text: "Safe working practice with other emergency responders", 
+                        patho: "N/A - Operational Protocol",
+                        assess: "CSCATTT (Command, Safety, Communication, Assessment, Triage, Treatment, Transport). Identify METHANE report elements.",
+                        management: "Adhere to JESIP principles: Co-locate, Communicate, Coordinate, Jointly understand risk, Shared situational awareness. Establish inner/outer cordons.",
+                        pharm: "None specific.",
+                        risks: "Secondary devices, structural collapse, vehicle movement, contamination."
+                    },
+                    { 
+                        id: "6.2", 
+                        text: "Process of Triage Sieve", 
+                        patho: "Rapid physiological assessment to sort casualties by priority.",
+                        assess: "Adult Sieve: Walking? (P3). Breathing? No -> Open Airway -> Breathing? No (Dead), Yes (P1). RR <10 or >29? (P1). Cap Refill >2s or HR >120? (P1). Else P2.",
+                        management: "Apply Triage Tag. Place in casualty clearing station. Do not treat (except basic airway/hemorrhage control).",
+                        pharm: "Analgesia only if time/resources permit (rare in sieve phase).",
+                        risks: "Over-triage causing resource depletion. Under-triage leading to preventable mortality."
+                    },
+                    { 
+                        id: "6.3", 
+                        text: "Process of Triage Sort", 
+                        patho: "Secondary, more detailed assessment using Triage Sieve Score (TSG).",
+                        assess: "Calculate TSG based on Respiratory Rate, Systolic BP, and GCS. Score 1-12 determines priority (P1, P2, P3).",
+                        management: "Refine priority category. Move to appropriate treatment area. Begin more detailed clinical interventions.",
+                        pharm: "Full JRCALC scope appropriate to injury.",
+                        risks: "Deterioration of P2/P3 patients while waiting. Inaccurate scoring."
+                    },
+                    {
+                        id: "8.1",
+                        text: "Conduct a hazard assessment",
+                        patho: "N/A - Safety Procedure",
+                        assess: "Step 1-2-3 Plus (Safety Triggers for Emergency Personnel). Dynamic Risk Assessment (DRA).",
+                        management: "Identify hazards (Chemical, Biological, Physical, Environmental). Implement controls (PPE, Distance, Shielding).",
+                        pharm: "N/A",
+                        risks: "Tunnel vision focus on patient, missing environmental danger."
+                    },
+                    { 
+                        id: "8.2", 
+                        text: "Manage a CBRN(e) incident", 
+                        patho: "Exposure to Chemical, Biological, Radiological, Nuclear or explosive agents.",
+                        assess: "Visual indicators: Dead birds/fish, twitching patients, smell of almonds/garlic. SLUDGE syndrome (nerve agents).",
+                        management: "Remove from immediate danger (Snatch Rescue). Disrobe (removes 80-90% contaminant). Decontaminate (Improvised/Specialist).",
+                        pharm: "O2 High Flow. Atropine/Oxime (Specialist HART/paramedic use).",
+                        risks: "Secondary contamination of crew/vehicle. Inhalation injury."
+                    }
+                ]
+            },
+            {
+                id: 17,
+                title: "Life Support & External Defibrillation",
+                icon: "heart-pulse",
+                criteria: [
+                    { 
+                        id: "6.1", 
+                        text: "Newborn Life Support", 
+                        patho: "Failure of lung aeration at birth leads to hypoxia and bradycardia.",
+                        assess: "Tone, Breathing, Heart Rate. If HR <60 despite aeration = Critical.",
+                        management: "Dry and wrap. Neutral head position. 5 Inflation Breaths (sustained 2-3s). Reassess. If HR low, ventilation breaths. If HR <60, Chest Compressions (3:1 ratio).",
+                        pharm: "Oxygen (titrated). Adrenaline 1:10,000 (10mcg/kg) if HR <60 despite effective CPR.",
+                        risks: "Hypothermia increases mortality. Over-inflation causing pneumothorax."
+                    },
+                    { 
+                        id: "6.2", 
+                        text: "Resuscitation (Infant/Child)", 
+                        patho: "Hypoxia is the primary cause of cardiac arrest in children (vs cardiac in adults).",
+                        assess: "Unresponsive? Not breathing normally? Check pulse (brachial/femoral) < 10s.",
+                        management: "5 Rescue Breaths. 15:2 Chest Compressions. Use thumbs (infant) or heel of hand (child). Compress 1/3 depth of chest.",
+                        pharm: "Adrenaline 1:10,000 (10mcg/kg) IV/IO. Amiodarone 5mg/kg after 3rd shock (if VF/VT).",
+                        risks: "Airway obstruction (large tongue/occiput). DO NOT hyperextend neck (neutral for infant, sniffing for child)."
+                    },
+                    {
+                        id: "6.3",
+                        text: "Defibrillation on a paediatric patient",
+                        patho: "Ventricular Fibrillation (VF) or Pulseless VT. Rare in children (usually <10%).",
+                        assess: "Confirm cardiac arrest. Rhythm check: Shockable?",
+                        management: "Manual Defibrillator mode. Dose: 4 Joules/kg. Pad placement: Antero-lateral (if pads don't touch) or Antero-posterior.",
+                        pharm: "Amiodarone 5mg/kg after 3rd shock. Adrenaline 1:10,000 (10mcg/kg) every 3-5 mins.",
+                        risks: "Arcing (pads touching). Failure to identify reversible causes (4 H's and 4 T's)."
+                    }
+                ]
+            },
+            {
+                id: 18,
+                title: "Supporting the Senior Clinician",
+                icon: "user-plus",
+                criteria: [
+                    {
+                        id: "3.3",
+                        text: "Support senior clinician with IO access",
+                        patho: "Peripheral vascular collapse making IV access impossible.",
+                        assess: "Indications: Cardiac arrest, critical trauma, status epilepticus where IV fails.",
+                        management: "Identify landmarks (Proximal Tibia - 2cm medial to tuberosity; Humeral Head). Prepare EZ-IO driver/needle. Flush.",
+                        pharm: "Lidocaine (local anaesthetic) flush required for conscious patients (painful infusion).",
+                        risks: "Extravasation (compartment syndrome). Osteomyelitis (rare). Fracture."
+                    }
+                ]
+            },
+            {
+                id: 19,
+                title: "Medical & Surgical Conditions",
+                icon: "stethoscope",
+                criteria: [
+                    { 
+                        id: "6.1", 
+                        text: "Respiratory (Asthma, Emphysema, PE)", 
+                        patho: "Asthma: Bronchospasm. COPD: Alveolar destruction. PE: Thrombus blocking pulmonary artery.",
+                        assess: "SpO2 (Target 88-92% COPD, 94-98% others). Peak Flow. Auscultation (Wheeze vs Silent Chest).",
+                        management: "Asthma: Salbutamol 5mg Neb + Atrovent 500mcg Neb. Hydrocortisone 100mg. Adrenaline 1:1000 IM if life threatening. COPD: Limit O2.",
+                        pharm: "Salbutamol, Ipratropium, Hydrocortisone, Adrenaline (IM), Oxygen.",
+                        risks: "Hypoxic drive knockout in COPD. Tension Pneumothorax in ventilated asthmatics."
+                    },
+                    { 
+                        id: "6.2", 
+                        text: "Cardiovascular (Angina, Dissection, Sickle Cell)", 
+                        patho: "Dissection: Tear in tunica intima. Sickle Cell: RBC sickling/vaso-occlusion.",
+                        assess: "Dissection: Tearing back pain, BP differential. SCA: Severe pain, hypoxia.",
+                        management: "Angina: GTN + Aspirin. Dissection: Gentle handling, permissive hypotension. SCA: Entonox, Morphine, Fluids.",
+                        pharm: "GTN (Contraindicated in hypotension), Aspirin, Analgesia.",
+                        risks: "Dissection rupture (Catastrophic hemorrhage). Acute Chest Syndrome in SCA."
+                    },
+                    { 
+                        id: "6.3", 
+                        text: "Neurological (Convulsions, Cauda Equina)", 
+                        patho: "Convulsion: Abnormal electrical discharge. CES: Compression of cauda equina nerve roots.",
+                        assess: "Convulsion: GCS, BGL, Temp. CES: Bilateral sciatica, saddle anaesthesia, bladder/bowel dysfunction.",
+                        management: "Seizure: Safety, O2, Diazepam (10mg PR) or Midazolam (Buccal). CES: Immobilise, Rapid transport.",
+                        pharm: "Diazepam (Rectal), Midazolam (Buccal).",
+                        risks: "Status Epilepticus (Hypoxia). Permanent paralysis in CES."
+                    },
+                    {
+                        id: "6.4",
+                        text: "Endocrine (Adrenal Crisis)",
+                        patho: "Acute cortisol insufficiency (Addison's). Precipitated by infection/stress.",
+                        assess: "Hypotension (shock), hypoglycemia, history of steroid use.",
+                        management: "Hydrocortisone 100mg IV/IM immediately. Fluid resuscitation. Glucose if hypo.",
+                        pharm: "Hydrocortisone (Sodium Succinate). 10% Glucose / Glucagon.",
+                        risks: "Cardiovascular collapse (refractory to fluids without steroids)."
+                    },
+                    {
+                        id: "9.1",
+                        text: "Manage shock (Cardiogenic, Obstructive, Dissociative)",
+                        patho: "Inadequate tissue perfusion. Cardiogenic (pump fail), Obstructive (Tamponade/Pneumo), Dissociative (CO poisoning).",
+                        assess: "BP <90 systolic, HR >100, pallor, prolonged cap refill, confusion.",
+                        management: "Cardiogenic: 12-lead, treat arrhythmias. Obstructive: Needle decompression (if pneumo). Dissociative: High flow O2.",
+                        pharm: "Fluids (caution in cardiogenic). Oxygen.",
+                        risks: "Multi-organ failure. Cardiac arrest."
+                    },
+                    {
+                        id: "11.1",
+                        text: "Manage Hypothermia",
+                        patho: "Core temp <35°C. Mild (32-35), Moderate (28-32), Severe (<28).",
+                        assess: "Shivering (stops in moderate/severe). Confusion. Bradycardia. 'J' waves on ECG.",
+                        management: "Remove wet clothes. Active warming (blankets/heat packs). Gentle handling (risk of VF).",
+                        pharm: "Warmed fluids (if available). Avoid drugs if <30°C (metabolism reduced).",
+                        risks: "Ventricular Fibrillation (VF) on rough handling. After-drop."
+                    },
+                    {
+                        id: "11.2",
+                        text: "Manage Heat-related illness",
+                        patho: "Heat Exhaustion (salt/water depletion) -> Heat Stroke (thermoregulatory failure).",
+                        assess: "Temp >40°C. Hot dry skin (Stroke). Confusion/Seizures.",
+                        management: "Rapid cooling (strip, spray, fan). Cold fluids. Remove from environment.",
+                        pharm: "IV Fluids (Crystalloid). Paracetamol is INEFFECTIVE for environmental hyperthermia.",
+                        risks: "Rhabdomyolysis. Cerebral edema. Organ failure."
+                    },
+                    { 
+                        id: "11.3", 
+                        text: "Manage Drowning", 
+                        patho: "Submersion -> Laryngospasm -> Hypoxia -> Surfactant washout.",
+                        assess: "Hypothermia check. Auscultate for coarse crackles (pulmonary edema).",
+                        management: "Horizontal removal. 5 Rescue breaths immediately. High flow O2.",
+                        pharm: "Oxygen. Avoid fluids if pulmonary edema severe.",
+                        risks: "Secondary drowning (pulmonary edema) up to 72hrs later."
+                    }
+                ]
+            },
+            {
+                id: 16,
+                title: "Stepwise Airway Management",
+                icon: "wind",
+                criteria: [
+                    {
+                        id: "2.5",
+                        text: "Manage airway with Tracheostomy / Laryngectomy",
+                        patho: "Surgical airway. Laryngectomy = 'Neck Breather' (no connection to mouth/nose).",
+                        assess: "Check patency. Blocked tube? Infection (sputum)?",
+                        management: "Remove inner cannula and clean. Suction (carefully). Oxygen via trachy mask. If blocked: Remove tube (if trained) or pass bougie.",
+                        pharm: "Nebulised drugs must be administered via trachy mask/t-piece.",
+                        risks: "Hypoxia. False passage creation. Mucus plugging."
+                    }
+                ]
+            },
+            {
+                id: 20,
+                title: "Traumatic Injury",
+                icon: "bandage",
+                criteria: [
+                    {
+                        id: "7.2",
+                        text: "Maxillofacial injuries (Blunt / Foreign Body)",
+                        patho: "Fractures (Le Fort, Mandible). Airway compromise from blood/teeth/swelling.",
+                        assess: "Airway patency! Malocclusion (teeth don't fit). CSF rhinorrhea.",
+                        management: "Sit up (if c-spine allows) or lateral. Suction. Remove loose teeth/objects.",
+                        pharm: "Analgesia (Caution with opiates due to airway/GCS). anti-emetics.",
+                        risks: "Airway obstruction. Aspiration of blood."
+                    },
+                    { 
+                        id: "7.5", 
+                        text: "Abdominal Injury", 
+                        patho: "Blunt/Penetrating. Spleen/Liver laceration. Bowel perforation.",
+                        assess: "Bruising, rigidity, guarding. Evisceration. Shock signs.",
+                        management: "Do not touch eviscerated bowel. Cover with warm, sterile wet dressing. TXA 1g.",
+                        pharm: "Tranexamic Acid (TXA), IV Fluids (permissive hypotension).",
+                        risks: "Occult hemorrhage. Peritonitis."
+                    },
+                    { 
+                        id: "7.7", 
+                        text: "Musculoskeletal (Strains, Dislocations)", 
+                        patho: "Dislocation: Displacement of bone from joint.",
+                        assess: "Deformity, inability to move. Distal Neurovascular status (Pulse, Motor, Sensation) is CRITICAL.",
+                        management: "Analgesia BEFORE moving. Splint in position found. Reduction protocols specific (e.g. patella).",
+                        pharm: "Entonox, Morphine.",
+                        risks: "Compartment syndrome. Nerve damage."
+                    }
+                ]
+            },
+            {
+                id: 21,
+                title: "Rescue & Extrication",
+                icon: "truck",
+                criteria: [
+                    {
+                        id: "5.4",
+                        text: "Use an orthopaedic stretcher (Scoop)",
+                        patho: "Suspected spinal injury or pelvic fracture requiring minimal movement.",
+                        assess: "Contraindications (time critical vs need for immobilization).",
+                        management: "Measure length. Split scoop. Log roll (minimal) or slide under. Click together. Secure straps.",
+                        pharm: "Analgesia prior to movement.",
+                        risks: "Pinching skin. Thermal loss (cold metal). Pressure sores if left too long."
+                    },
+                    {
+                        id: "5.5",
+                        text: "Apply a splint to a deformed limb",
+                        patho: "Fracture immobilisation to reduce pain and bleeding.",
+                        assess: "Pulse Motor Sensation (PMS) BEFORE and AFTER splinting.",
+                        management: "Box splint / Vacuum splint. Traction splint (femur). Mould to deformity if not reducing.",
+                        pharm: "Entonox / Morphine / IV Paracetamol.",
+                        risks: "Neurovascular compromise. Compartment syndrome."
+                    }
+                ]
+            },
+            {
+                id: 22,
+                title: "Obstetrics & Gynaecology",
+                icon: "baby",
+                criteria: [
+                    {
+                        id: "3.1",
+                        text: "Manage an Ectopic Pregnancy",
+                        patho: "Fertilised egg implants outside uterus (usually tube). Rupture causes massive bleed.",
+                        assess: "Missed period? Shoulder tip pain (diaphragm irritation). Acute abdomen. Shock.",
+                        management: "Rapid transport. Pre-alert. Treat for shock.",
+                        pharm: "IV Fluids. Analgesia (Entonox).",
+                        risks: "Hypovolemic shock. Cardiac arrest."
+                    },
+                    {
+                        id: "3.2",
+                        text: "Manage a miscarriage",
+                        patho: "Loss of pregnancy <24 weeks.",
+                        assess: "PV Bleeding (amount/clots). Abdominal cramping. Emotional distress.",
+                        management: "Pad check (save tissue if passed). Emotional support. Pain relief.",
+                        pharm: "Entonox / Paracetamol. No TXA generally (consult guidelines).",
+                        risks: "Hemorrhage. Infection (Septic miscarriage)."
+                    },
+                    { 
+                        id: "3.3", 
+                        text: "Antepartum Haemorrhage (APH)", 
+                        patho: "Placenta Praevia or Abruption.",
+                        assess: "Painful vs Painless bleed. Woody uterus? Shock?",
+                        management: "Left Lateral Tilt. High flow O2. Fluids if shocked. Pre-alert.",
+                        pharm: "O2, Fluids. TXA contraindicated usually.",
+                        risks: "Fetal hypoxia. Maternal DIC."
+                    },
+                    { 
+                        id: "5.2", 
+                        text: "Labour (1st/2nd Stage)", 
+                        patho: "1st: Contractions to dilation. 2nd: Dilation to delivery.",
+                        assess: "Frequency/Duration. Urge to push? Crowning?",
+                        management: "Mobility. Entonox. Aseptic field. Support perineum.",
+                        pharm: "Entonox.",
+                        risks: "Shoulder Dystocia. Cord Prolapse."
+                    }
+                ]
+            },
+            {
+                id: 25,
+                title: "Mental Health",
+                icon: "brain",
+                criteria: [
+                    {
+                        id: "7.2",
+                        text: "Support individual with acute behavioural emergency",
+                        patho: "Psychosis, mania, drug induced, or organic (hypoxia/hypo).",
+                        assess: "Exclude organic causes (ABCDE + Glucose!). Capacity assessment.",
+                        management: "De-escalation. Least restrictive practice. Police support if dangerous.",
+                        pharm: "Midazolam (only if Rapid Tranquillisation protocol exists/authorized).",
+                        risks: "Excited Delirium (Acute Behavioural Disturbance) -> Cardiac Arrest."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                title: "Health & Safety",
+                icon: "shield-check",
+                criteria: [
+                    {
+                        id: "3.1",
+                        text: "Apply organisation's health and safety procedures",
+                        patho: "N/A - Regulatory",
+                        assess: "Manual handling risks. Infection control risks.",
+                        management: "Adhere to SOPs. Use slide sheets/carry chairs correctly. Hand hygiene.",
+                        pharm: "N/A",
+                        risks: "Musculoskeletal injury to staff. Cross-infection."
+                    },
+                    {
+                        id: "3.2",
+                        text: "Dynamic Risk Assessment (DRA)",
+                        patho: "N/A - Safety",
+                        assess: "Continuous assessment of changing environment.",
+                        management: "Stop, Think, Act, Review. Withdraw if unsafe.",
+                        pharm: "N/A",
+                        risks: "Assault. Environmental injury."
+                    }
+                ]
+            },
+            {
+                id: 12,
+                title: "Scene Assessment",
+                icon: "eye",
+                criteria: [
+                    {
+                        id: "7.2",
+                        text: "Adhere to risk assessments for hazardous materials",
+                        patho: "Chemical exposure.",
+                        assess: "Hazchem plates. Emergency Action Codes (EAC).",
+                        management: "Park upwind/uphill. Do not enter hot zone. Consult Chemdata/Control.",
+                        pharm: "N/A",
+                        risks: "Incapacitation of crew."
+                    }
+                ]
+            }
+        ];
+
+        // --- APP STATE & LOGIC ---
+        let activeComponent = null;
+        let activeCriterion = null;
+
+        // --- NAVIGATION FUNCTIONS ---
+        function goHome() {
+            document.getElementById('view-home').classList.remove('hidden');
+            document.getElementById('view-list').classList.add('hidden');
+            document.getElementById('view-monograph').classList.add('hidden');
+            document.getElementById('home-btn').classList.add('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function goToList(componentId) {
+            activeComponent = componentsData.find(c => c.id === componentId);
+            renderList();
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-list').classList.remove('hidden');
+            document.getElementById('view-monograph').classList.add('hidden');
+            document.getElementById('home-btn').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function goToMonograph(criterionId) {
+            activeCriterion = activeComponent.criteria.find(c => c.id === criterionId);
+            renderMonograph();
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-list').classList.add('hidden');
+            document.getElementById('view-monograph').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function goBackToList() {
+            document.getElementById('view-monograph').classList.add('hidden');
+            document.getElementById('view-list').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // --- RENDER FUNCTIONS ---
+        function renderComponentsGrid() {
+            const container = document.getElementById('components-grid');
+            container.innerHTML = componentsData.map(comp => `
+                <div onclick="goToList(${comp.id})" class="bg-white rounded-lg shadow-sm hover:shadow-xl transition-all duration-300 p-6 border-t-4 border-teal-600 cursor-pointer group flex flex-col h-full">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="p-3 bg-teal-50 rounded-full text-teal-700 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                            <i data-lucide="${comp.icon}" class="w-7 h-7"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-1 rounded uppercase tracking-wider">Comp ${comp.id}</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2 group-hover:text-teal-700">${comp.title}</h3>
+                    <p class="text-sm text-slate-500 mt-auto">${comp.criteria.length} Topics</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderList() {
+            if (!activeComponent) return;
+            
+            // Update Header
+            document.getElementById('list-title').innerText = activeComponent.title;
+            document.getElementById('list-subtitle').innerText = `Component ${activeComponent.id}`;
+            document.getElementById('list-header-icon').setAttribute('data-lucide', activeComponent.icon);
+
+            // Render Items
+            const container = document.getElementById('criteria-container');
+            container.innerHTML = activeComponent.criteria.map(crit => `
+                <div onclick="goToMonograph('${crit.id}')" class="p-6 hover:bg-slate-50 transition cursor-pointer flex items-start group">
+                    <div class="flex-shrink-0 mt-1">
+                        <div class="w-12 h-12 rounded bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-sm group-hover:bg-teal-600 group-hover:text-white transition shadow-sm">
+                            ${crit.id}
+                        </div>
+                    </div>
+                    <div class="ml-5 flex-grow">
+                        <h4 class="text-lg font-bold text-slate-800 group-hover:text-teal-800">${crit.text}</h4>
+                        <p class="text-sm text-slate-500 mt-1 line-clamp-2">${crit.patho}</p>
+                    </div>
+                    <div class="ml-auto flex items-center self-center text-slate-300 group-hover:text-teal-600 pl-4">
+                        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Re-init icons for the new content
+            lucide.createIcons();
+        }
+
+        function renderMonograph() {
+            if (!activeCriterion) return;
+
+            document.getElementById('mono-component-title').innerText = activeComponent.title;
+            document.getElementById('mono-title').innerText = activeCriterion.text;
+            document.getElementById('mono-ref').innerText = `Ref: ${activeCriterion.id}`;
+
+            const contentHTML = `
+                <div class="bg-blue-50 border-l-4 border-blue-600 p-4 mb-6">
+                    <p class="font-bold text-blue-800">AAP Clinical Focus</p>
+                    <p class="text-sm text-blue-700">This monograph details the specific clinical knowledge required for sign-off on criterion <strong>${activeCriterion.id}</strong>. It focuses on JRCALC guidelines, pathophysiology, and immediate pre-hospital management.</p>
+                </div>
+
+                <h3 class="text-xl font-bold mb-2 text-teal-700 border-b-2 border-teal-100 pb-2">1. Pathophysiology & Mechanism</h3>
+                <p class="mb-4 text-gray-800">
+                    ${activeCriterion.patho} <br/><br/>
+                    Understanding this mechanism is crucial for anticipating patient deterioration. 
+                    In the SECAmb pre-hospital environment, distinguishing between mechanical obstruction, physiological failure, or traumatic disruption dictates the treatment pathway.
+                </p>
+
+                <h3 class="text-xl font-bold mb-2 text-teal-700 border-b-2 border-teal-100 pb-2">2. Primary Survey & Clinical Assessment</h3>
+                <p class="mb-4 text-gray-800">
+                    <strong>Specific Assessment Markers:</strong><br/>
+                    ${activeCriterion.assess}
+                </p>
+                <p class="mb-4 text-gray-800">
+                    The assessment must follow the <span class="font-mono bg-gray-200 px-1 rounded">Dr <C> ABCDE</span> systematic approach.
+                    Particular attention should be paid to trending vital signs via <strong>NEWS2</strong>.
+                </p>
+
+                <h3 class="text-xl font-bold mb-2 text-teal-700 border-b-2 border-teal-100 pb-2">3. AAP Management Algorithm (JRCALC)</h3>
+                <p class="mb-4 text-gray-800">
+                    <strong>Step-by-Step Management:</strong><br/>
+                    ${activeCriterion.management}
+                </p>
+                
+                <div class="drug-box">
+                    <h4 class="font-bold text-green-800 mb-2 flex items-center"><i data-lucide="pill" class="mr-2 w-5 h-5"></i> Pharmacology & Interventions</h4>
+                    <p class="text-sm text-gray-700 mb-2">The following interventions are generally within scope (subject to PGDs):</p>
+                    <ul class="list-disc pl-5 text-gray-800">
+                        ${activeCriterion.pharm.split(',').map(drug => `<li>${drug.trim()}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <h3 class="text-xl font-bold mb-2 text-teal-700 border-b-2 border-teal-100 pb-2">4. Red Flags & Critical Risks</h3>
+                <div class="alert-box">
+                    <strong class="block mb-1">Time Critical Factors:</strong>
+                    ${activeCriterion.risks}
+                </div>
+                <p class="mb-4 text-gray-800">
+                    The presence of any of these red flags constitutes a "Time Critical" transfer. 
+                    A pre-alert (ATMIST) must be passed to the receiving Emergency Department.
+                </p>
+
+                <h3 class="text-xl font-bold mb-2 text-teal-700 border-b-2 border-teal-100 pb-2">5. Health & Safety / Legal Framework</h3>
+                <p class="mb-4 text-gray-800">
+                    <strong>Mental Capacity Act (2005):</strong> Ensure capacity is assessed if the patient refuses critical treatment. In emergency situations where the patient lacks capacity, treat in their best interests.<br/>
+                    <strong>Safety:</strong> Constant Dynamic Risk Assessment (DRA).
+                </p>
+            `;
+
+            document.getElementById('mono-content').innerHTML = contentHTML;
+            lucide.createIcons();
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            renderComponentsGrid();
+        };
+
+    </script>
+</body>
+</html>
+
+
